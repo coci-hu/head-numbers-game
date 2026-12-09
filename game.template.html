@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>头顶的数字</title>
+<style>
+:root{
+  --cream:#faf4ec;
+  --paper:#fffdf8;
+  --ink:#2e2a35;
+  --ink-soft:#6f6675;
+  --pink:#eda9b8;
+  --pink-deep:#cf6f8a;
+  --pink-soft:#fbe3e9;
+  --navy:#3b4257;
+  --sage:#a8b7a0;
+  --line:rgba(46,42,53,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(120% 90% at 20% 0%,#efe6f0 0%,#e9e3da 45%,#ded6cf 100%);
+  color:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  height:100dvh;overflow:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+  background-image:radial-gradient(rgba(70,55,65,.14) 1px,transparent 1px);
+  background-size:4px 4px;mix-blend-mode:multiply;
+}
+.device{
+  position:relative;width:400px;height:860px;max-height:96dvh;
+  background:var(--cream);border-radius:46px;overflow:hidden;
+  border:9px solid #211e28;
+  box-shadow:0 40px 80px rgba(45,35,50,.35),0 0 0 1px rgba(255,255,255,.25) inset;
+}
+@media (max-width:520px){
+  .device{width:100%;height:100dvh;max-height:none;border-radius:0;border:0}
+  .notch{display:none}
+}
+.notch{
+  position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  width:104px;height:22px;border-radius:14px;background:#211e28;z-index:60;
+}
+.statusbar{
+  position:absolute;top:0;left:0;right:0;height:30px;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;font-size:11px;font-weight:600;letter-spacing:.4px;
+  color:var(--ink);pointer-events:none;
+}
+.statusbar .right{display:flex;align-items:center;gap:5px}
+.bat{width:18px;height:9px;border:1.4px solid currentColor;border-radius:3px;position:relative;opacity:.8}
+.bat::after{content:"";position:absolute;top:1.5px;left:1.5px;bottom:1.5px;width:11px;background:currentColor;border-radius:1px}
+.screen{
+  position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;transform:scale(1.015);
+  transition:opacity .32s ease,transform .32s ease;
+  padding-top:30px;
+}
+.screen.active{opacity:1;pointer-events:auto;transform:none}
+.homebar{
+  position:absolute;bottom:7px;left:50%;transform:translateX(-50%);
+  width:120px;height:4px;border-radius:4px;background:rgba(40,35,45,.35);z-index:70;pointer-events:none;
+}
+
+/* ---------- 标题页 ---------- */
+#screen-title{background:var(--cream)}
+.title-bg{
+  position:absolute;left:0;right:0;top:0;height:53%;
+  background-position:center 32%;background-size:cover;
+  filter:saturate(.95);
+}
+.title-veil{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(250,244,236,0) 26%,rgba(250,244,236,.72) 47%,var(--cream) 60%);
+}
+.title-content{
+  position:absolute;left:0;right:0;bottom:44px;padding:0 30px;text-align:left;
+}
+.title-kicker{
+  font-size:10px;letter-spacing:3px;color:var(--pink-deep);font-weight:700;margin-bottom:10px;
+}
+.title-content h1{
+  margin:0;font-size:40px;letter-spacing:5px;line-height:1.15;font-weight:800;
+  color:var(--ink);text-shadow:0 2px 0 rgba(255,255,255,.8);
+}
+.title-sub{
+  margin:14px 0 26px;font-size:13px;line-height:1.9;color:var(--ink-soft);
+  font-family:"Songti SC","SimSun",serif;
+}
+.start-btn{
+  width:100%;border:0;border-radius:999px;padding:16px 20px;
+  background:linear-gradient(135deg,#3a3644,#26232e);
+  color:#fff;font-size:15px;font-weight:700;letter-spacing:3px;
+  box-shadow:0 14px 26px rgba(45,38,52,.28);
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.start-btn:active{transform:translateY(2px) scale(.99);box-shadow:0 6px 14px rgba(45,38,52,.26)}
+.title-note{
+  margin:16px 0 0;font-size:10px;letter-spacing:1px;color:#a79aa4;text-align:center;
+}
+
+/* ---------- 剧情页 ---------- */
+#screen-game{background:var(--cream)}
+.stage{
+  position:relative;flex:0 0 52%;overflow:hidden;background:#ddd3cd;
+}
+.stage-img{
+  position:absolute;inset:0;background-size:cover;background-position:center 30%;
+  transition:opacity .38s ease,transform 6s linear;
+  transform:scale(1.02);
+}
+.stage-img.fade{opacity:0}
+.stage-img.zoom{transform:scale(1.07)}
+.stage::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(20,15,25,.20) 0%,transparent 26%,transparent 72%,rgba(20,15,25,.30) 100%);
+}
+.chapter-chip{
+  position:absolute;top:12px;left:14px;z-index:22;
+  padding:6px 11px;border-radius:999px;font-size:10px;letter-spacing:1.4px;font-weight:700;
+  color:#4b4350;background:rgba(255,250,244,.82);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.6);box-shadow:0 4px 12px rgba(40,30,40,.14);
+}
+.stage-tools{position:absolute;top:12px;right:12px;z-index:22;display:flex;gap:7px}
+.tool{
+  appearance:none;border:1px solid rgba(255,255,255,.6);border-radius:999px;
+  background:rgba(255,250,244,.82);backdrop-filter:blur(8px);
+  padding:6px 11px;font-size:10px;font-weight:700;letter-spacing:1px;color:#5c5260;
+  box-shadow:0 4px 12px rgba(40,30,40,.14);
+}
+.tool.locked{color:#a99ea6}
+.tool:active{transform:scale(.96)}
+#numbers{position:absolute;inset:0;z-index:18;pointer-events:none}
+.numchip{
+  position:absolute;transform:translate(-50%,-100%);
+  transition:left .6s cubic-bezier(.22,1,.36,1),top .6s cubic-bezier(.22,1,.36,1),opacity .3s;
+  opacity:0;
+}
+.numchip.in{opacity:1}
+.chipbox{
+  position:relative;display:flex;flex-direction:column;align-items:center;
+  padding:5px 10px 6px;border-radius:13px;
+  background:rgba(255,252,246,.92);border:1.5px solid rgba(60,48,60,.10);
+  box-shadow:0 8px 18px rgba(45,32,45,.22);
+  animation:floaty 3.4s ease-in-out infinite alternate;
+}
+.numchip:nth-child(2n) .chipbox{animation-delay:-1.1s}
+.numchip:nth-child(3n) .chipbox{animation-delay:-2.2s}
+@keyframes floaty{from{margin-top:0}to{margin-top:-5px}}
+.nname{font-size:8.5px;letter-spacing:1.4px;color:#91848e;line-height:1.2}
+.nval{
+  font-family:"DIN Alternate","Bahnschrift","Arial Narrow",sans-serif;
+  font-size:23px;font-weight:800;line-height:1.05;letter-spacing:-.5px;color:#4a4250;
+  font-variant-numeric:tabular-nums;
+}
+.numchip.rocket .chipbox{
+  background:linear-gradient(180deg,#fff7f9,#ffe9ef);
+  border-color:#e7a7b8;
+  box-shadow:0 0 0 4px rgba(233,168,184,.16),0 10px 22px rgba(176,90,118,.28);
+}
+.numchip.rocket .nval{color:#c4556f}
+.numchip.rocket .nname{color:#c58d9c}
+.numchip.bump .chipbox{animation:chipBump .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes chipBump{
+  0%{transform:scale(1)}
+  40%{transform:scale(1.18)}
+  100%{transform:scale(1)}
+}
+.pin{
+  width:2px;height:14px;border-radius:2px;background:rgba(60,48,60,.22);
+}
+.numchip.rocket .pin{background:rgba(196,85,111,.35)}
+.delta{
+  position:absolute;left:50%;top:-6px;transform:translateX(-50%);
+  font-family:"DIN Alternate","Bahnschrift",sans-serif;font-weight:800;font-size:15px;
+  color:#d4556f;text-shadow:0 1px 0 #fff,0 0 10px rgba(255,255,255,.9);
+  animation:deltaUp 1.1s ease-out forwards;pointer-events:none;
+}
+@keyframes deltaUp{
+  0%{opacity:0;transform:translate(-50%,6px) scale(.7)}
+  25%{opacity:1;transform:translate(-50%,-4px) scale(1.12)}
+  100%{opacity:0;transform:translate(-50%,-30px) scale(1)}
+}
+.heart-particle{
+  position:fixed;font-size:13px;color:#e78ba3;pointer-events:none;z-index:80;
+  animation:heartFly 1.3s ease-out forwards;
+}
+@keyframes heartFly{
+  0%{opacity:0;transform:translate(0,0) scale(.6)}
+  20%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1)}
+}
+
+.dialogue-wrap{
+  position:relative;flex:1;min-height:0;padding:26px 16px 18px;
+  background:linear-gradient(180deg,#fbf6ef 0%,#f7f0e7 100%);
+  display:flex;flex-direction:column;
+}
+.dialogue{
+  position:relative;flex:1;background:var(--paper);border:1.4px solid var(--line);
+  border-radius:20px;padding:26px 20px 34px;
+  box-shadow:0 12px 30px rgba(70,55,65,.08),0 1px 0 rgba(255,255,255,.9) inset;
+  overflow:visible;
+}
+.speaker{
+  position:absolute;top:-13px;left:16px;display:none;align-items:center;
+  padding:4px 14px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:1px;
+  background:var(--pink);color:#5b2c3a;box-shadow:0 5px 12px rgba(200,120,145,.28);
+}
+.speaker.me{background:var(--pink);color:#5b2c3a}
+.speaker.rocket{background:#cfd7e6;color:#2e3850}
+.speaker.hulk{background:#c3d5b7;color:#2c3f2a}
+.speaker.tony{background:#f1d6b0;color:#6a4520}
+.speaker.steve{background:#c9d3e8;color:#29324a}
+.speaker.thor{background:#e6dcc0;color:#5a4820}
+.speaker.other{background:#e3dde4;color:#4a424f}
+.line{
+  font-size:15px;line-height:1.95;letter-spacing:.3px;color:#3b3542;
+  white-space:pre-wrap;word-break:break-word;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+.line.narr{
+  font-family:"Songti SC","SimSun",serif;font-size:14.5px;color:#5b535f;line-height:2.05;
+}
+.hint{
+  position:absolute;right:16px;bottom:12px;font-size:11px;color:#b3a7ae;opacity:0;transition:opacity .2s;
+  animation:bounce 1.2s infinite;
+}
+.hint.show{opacity:1}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+
+.choices{
+  position:absolute;left:16px;right:16px;bottom:27%;z-index:30;
+  display:flex;flex-direction:column;gap:9px;
+  opacity:0;pointer-events:none;transform:translateY(10px);
+  transition:opacity .24s ease,transform .24s ease;
+}
+.choices.show{opacity:1;pointer-events:auto;transform:none}
+.choice{
+  appearance:none;border:1.4px solid rgba(60,48,60,.14);border-radius:16px;
+  background:rgba(255,252,246,.96);backdrop-filter:blur(10px);
+  padding:13px 16px;text-align:left;font-size:13.5px;line-height:1.5;color:#3f3847;
+  box-shadow:0 10px 26px rgba(50,38,50,.16);
+  display:flex;align-items:center;gap:11px;
+  transition:transform .16s ease,box-shadow .16s ease;
+}
+.choice:active{transform:scale(.985);box-shadow:0 5px 14px rgba(50,38,50,.16)}
+.choice .idx{
+  font-family:"DIN Alternate",sans-serif;font-size:11px;font-weight:800;color:#c46f88;
+  border:1px solid #f0c3cf;background:#fff2f5;border-radius:8px;padding:3px 7px;
+  letter-spacing:.5px;flex:0 0 auto;
+}
+.choice::after{content:"";flex:1}
+
+.toast{
+  position:absolute;left:50%;bottom:132px;transform:translate(-50%,10px);
+  background:rgba(38,33,44,.9);color:#fff;font-size:11.5px;letter-spacing:.5px;
+  padding:9px 15px;border-radius:999px;z-index:90;opacity:0;pointer-events:none;
+  transition:opacity .22s,transform .22s;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 手机页 ---------- */
+#screen-phone{background:#efe8e2;z-index:40}
+.phone-top{
+  flex:0 0 46px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;background:rgba(250,246,240,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(60,48,60,.08);
+}
+.phone-top .back{font-size:26px;line-height:1;color:#4a424f;background:none;border:0;padding:4px 8px}
+.phone-title{font-size:13px;font-weight:800;letter-spacing:1px;color:#3a3342}
+.phone-more{font-size:16px;letter-spacing:1px;color:#8c818a;padding:0 6px}
+.phone-body{
+  flex:1;min-height:0;overflow-y:auto;padding:14px 14px 90px;
+  background-color:#eae3dd;
+  background-size:cover;background-position:center;
+  -webkit-overflow-scrolling:touch;
+}
+.phone-body::before{content:"";position:fixed;inset:0;background:rgba(238,232,226,.55);z-index:-1}
+.chat-day{text-align:center;margin:12px 0 16px}
+.chat-day span{
+  font-size:10px;letter-spacing:1px;color:#8f858d;background:rgba(255,255,255,.55);
+  padding:3px 10px;border-radius:999px;
+}
+.chat-row{display:flex;align-items:flex-start;gap:8px;margin:12px 0;animation:msgIn .3s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chat-row.me{flex-direction:row-reverse}
+.avatar{
+  flex:0 0 34px;width:34px;height:34px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;color:#fff;
+  box-shadow:0 4px 10px rgba(50,40,50,.16);
+}
+.avatar.them{background:linear-gradient(140deg,#59627a,#3b4257)}
+.avatar.me{background:linear-gradient(140deg,#efb3c0,#d77f97)}
+.avatar.sys{background:#c9bfc7}
+.bubble{
+  max-width:74%;padding:10px 13px;border-radius:15px;font-size:13px;line-height:1.66;
+  background:#fff;color:#37313f;box-shadow:0 3px 8px rgba(50,40,50,.07);
+  border-top-left-radius:5px;
+}
+.me .bubble{background:#f9d7df;border-top-left-radius:15px;border-top-right-radius:5px}
+.bubble.sys{
+  background:rgba(255,255,255,.6);color:#8b8088;font-size:10.5px;letter-spacing:.4px;
+  box-shadow:none;border-radius:999px;padding:5px 12px;
+}
+.typing{display:flex;gap:4px;padding:13px 15px}
+.typing i{
+  width:5px;height:5px;border-radius:50%;background:#b9adb5;animation:tdot 1.1s infinite;
+}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.phone-hint{
+  position:absolute;left:0;right:0;bottom:74px;text-align:center;
+  font-size:10px;letter-spacing:2px;color:#9c9098;opacity:0;transition:opacity .2s;z-index:45;
+  pointer-events:none;
+}
+.phone-hint.show{opacity:1;animation:bounce 1.3s infinite}
+.phone-input{
+  position:absolute;left:0;right:0;bottom:0;height:58px;
+  display:flex;align-items:center;gap:9px;padding:0 12px;
+  background:rgba(250,246,240,.96);backdrop-filter:blur(10px);
+  border-top:1px solid rgba(60,48,60,.07);
+}
+.phone-input .field{
+  flex:1;height:34px;border-radius:10px;background:#fff;border:1px solid rgba(60,48,60,.09);
+  display:flex;align-items:center;padding:0 12px;font-size:12px;color:#b1a5ad;
+}
+.phone-input .send{
+  border:0;background:#dfa3b3;color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;
+  padding:8px 13px;border-radius:9px;opacity:.7;
+}
+.phone-close{
+  position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
+  border:0;border-radius:999px;padding:13px 30px;
+  background:linear-gradient(135deg,#3a3644,#26232e);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:2px;
+  box-shadow:0 12px 24px rgba(40,32,45,.3);z-index:47;display:none;
+}
+.phone-close.show{display:block;animation:msgIn .3s ease}
+
+/* 朋友圈 */
+.moments{padding:0 0 30px}
+.moments-cover{
+  height:150px;margin:-14px -14px 0;background-size:cover;background-position:center 35%;
+  filter:saturate(.9);
+}
+.moments-cover::after{content:"";display:block;height:100%;background:linear-gradient(180deg,transparent 40%,#eae3dd)}
+.post{
+  background:#fff;border-radius:16px;padding:14px;margin-top:-38px;position:relative;
+  box-shadow:0 10px 24px rgba(50,40,50,.1);
+}
+.post-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.post-head b{font-size:12.5px;color:#3b3441}
+.post-head small{display:block;font-size:9.5px;color:#a89ca4;margin-top:2px}
+.post-text{font-size:13.5px;line-height:1.8;color:#37313f;font-family:"Songti SC","SimSun",serif;margin:0 0 10px}
+.post-photo{
+  height:150px;border-radius:12px;background-size:cover;background-position:center 30%;
+  filter:saturate(.92);
+}
+.post-meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:10.5px;color:#9a8f97}
+.post-likes{font-size:11px;color:#7c6f79;margin-top:9px;padding-bottom:9px;border-bottom:1px solid #f0eaee}
+.post-comments{margin-top:8px;font-size:12px;line-height:1.8;color:#4a4350}
+.pc{opacity:0;transform:translateY(5px);transition:.3s}
+.pc.in{opacity:1;transform:none}
+.pc b{color:#8a6a78;font-weight:700}
+.moments-hint{text-align:center;font-size:10px;letter-spacing:2px;color:#a398a0;margin-top:14px}
+
+/* ---------- 备忘录 ---------- */
+#screen-memo{background:#f3eee6;z-index:45}
+.memo-top{
+  flex:0 0 46px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;font-size:11px;color:#8b8188;border-bottom:1px solid rgba(60,48,60,.06);
+}
+.memo-top b{font-size:12.5px;color:#3a3342;letter-spacing:1px}
+.memo-head{padding:18px 20px 6px}
+.memo-folder{font-size:19px;font-weight:800;letter-spacing:1px;color:#332d39}
+.memo-sub{font-size:10px;color:#a1969e;margin-top:5px;letter-spacing:1px}
+.memo-body{flex:1;min-height:0;overflow-y:auto;padding:10px 18px 100px}
+.memo-card{
+  background:#fffdf7;border-radius:14px;padding:13px 15px;margin-bottom:10px;
+  box-shadow:0 6px 16px rgba(70,55,65,.07);
+  opacity:0;transform:translateY(10px);transition:.4s ease;
+}
+.memo-card.in{opacity:1;transform:none}
+.memo-date{font-size:9.5px;letter-spacing:1px;color:#b0a49c}
+.memo-card p{font-size:13px;line-height:1.75;color:#3b3542;margin:5px 0 8px;font-family:"Songti SC","SimSun",serif}
+.memo-nth{font-size:10px;font-weight:700;color:#cf7d94;letter-spacing:1px;text-align:right}
+.memo-counter{
+  display:flex;align-items:baseline;justify-content:center;gap:7px;
+  margin:18px 0 10px;color:#8c7f88;font-size:10px;letter-spacing:2px;
+}
+.memo-counter b{
+  font-family:"DIN Alternate","Bahnschrift",sans-serif;font-size:34px;color:#c9566f;letter-spacing:0;
+  font-variant-numeric:tabular-nums;
+}
+.memo-tap{text-align:center;font-size:10px;letter-spacing:2px;color:#aa9ea6;margin-top:8px;animation:bounce 1.3s infinite}
+.memo-done{
+  position:absolute;left:50%;bottom:20px;transform:translateX(-50%);
+  border:0;border-radius:999px;padding:13px 34px;
+  background:linear-gradient(135deg,#3a3644,#26232e);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:2px;
+  box-shadow:0 12px 24px rgba(40,32,45,.28);display:none;z-index:5;
+}
+.memo-done.show{display:block;animation:msgIn .3s ease}
+
+/* ---------- 结局 ---------- */
+#screen-end{
+  background:radial-gradient(120% 90% at 50% 0%,#40364d 0%,#2b2533 46%,#211d28 100%);
+  color:#f7eef1;z-index:50;overflow-y:auto;display:block;padding:44px 24px 40px;
+}
+.end-inner{position:relative;max-width:340px;margin:0 auto}
+.end-kicker{font-size:9.5px;letter-spacing:3px;color:#c8a2b2;margin-bottom:12px}
+.end-title{
+  margin:0;font-size:29px;line-height:1.45;font-weight:800;letter-spacing:1px;
+  animation:endIn .9s ease both .1s;
+}
+.end-title em{
+  font-style:normal;color:#f3a9be;font-size:38px;letter-spacing:2px;
+  text-shadow:0 0 24px rgba(239,155,180,.55);
+}
+.end-sub{
+  margin:12px 0 24px;font-size:11.5px;letter-spacing:1px;color:#b6a7b3;
+  animation:endIn .9s ease both .35s;
+}
+@keyframes endIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.report{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.rep{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:13px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);
+  opacity:0;transform:translateY(10px);transition:.5s ease;
+}
+.rep.in{opacity:1;transform:none}
+.rep .who{font-size:11px;letter-spacing:1px;color:#e9dce3;flex:0 0 48px}
+.rep .n{
+  font-family:"DIN Alternate","Bahnschrift",sans-serif;font-weight:800;font-size:15px;color:#f3b3c4;
+  flex:0 0 40px;text-align:right;
+}
+.rep .why{font-size:10.5px;line-height:1.5;color:#b9aab5;flex:1}
+.rep.rocket{background:rgba(240,160,185,.12);border-color:rgba(240,160,185,.3)}
+.end-stats{
+  font-size:11px;line-height:1.9;color:#c9b9c4;border-top:1px solid rgba(255,255,255,.1);
+  padding-top:14px;margin-bottom:22px;letter-spacing:.5px;
+}
+.end-stats b{color:#f4c3d0}
+.end-actions{display:flex;flex-direction:column;gap:10px}
+.end-actions button{
+  border:0;border-radius:999px;padding:14px;font-size:13px;font-weight:700;letter-spacing:2px;
+}
+#btnReplay{background:linear-gradient(135deg,#f0aec0,#d97e99);color:#3a2029;box-shadow:0 12px 26px rgba(210,110,140,.3)}
+#btnAgain{background:rgba(255,255,255,.09);color:#e7d7df;border:1px solid rgba(255,255,255,.14)}
+.end-note{font-size:10px;color:#9d8d99;text-align:center;margin-top:20px;letter-spacing:1px}
+.end-heart{
+  position:absolute;color:#e79ab0;opacity:.7;animation:floatHeart 7s linear infinite;pointer-events:none;
+}
+@keyframes floatHeart{0%{transform:translateY(30px) scale(.7);opacity:0}20%{opacity:.7}100%{transform:translateY(-220px) scale(1.1);opacity:0}}
+::-webkit-scrollbar{width:0}
+
+/* ---------- 互动增强 ---------- */
+#numbers{pointer-events:none}
+.numchip{pointer-events:auto;cursor:pointer}
+.numchip:active .chipbox{transform:scale(.94)}
+.numchip.poked .chipbox{animation:chipPoked .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes chipPoked{
+  0%{transform:scale(.92)}
+  55%{transform:scale(1.16) rotate(-2deg)}
+  100%{transform:scale(1)}
+}
+.numchip.guarded{pointer-events:none}
+.numchip.guarded .chipbox{filter:blur(4px);opacity:.55;transition:filter .3s,opacity .3s}
+.moodbar{
+  position:absolute;left:14px;bottom:12px;z-index:22;
+  display:flex;align-items:center;gap:7px;padding:5px 9px;border-radius:999px;
+  background:rgba(255,250,244,.82);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.6);box-shadow:0 4px 12px rgba(40,30,40,.14);
+}
+.moodbar i{font-style:normal;font-size:8.5px;letter-spacing:1px;color:#8b7d88}
+.moodbar b{
+  font-family:"DIN Alternate","Bahnschrift",sans-serif;font-size:12px;font-weight:800;color:#c4556f;
+  min-width:14px;text-align:right;font-variant-numeric:tabular-nums;
+}
+.moodtrack{width:48px;height:5px;border-radius:999px;background:rgba(90,70,85,.14);overflow:hidden}
+.moodfill{
+  display:block;height:100%;width:22%;border-radius:999px;
+  background:linear-gradient(90deg,#f2bccb,#d87693);
+  transition:width .5s cubic-bezier(.22,1,.36,1);
+}
+.moodbar.pulse{animation:moodPulse .5s ease}
+@keyframes moodPulse{0%,100%{transform:scale(1)}45%{transform:scale(1.08)}}
+.mash{
+  position:absolute;inset:0;z-index:65;display:none;align-items:center;justify-content:center;
+  background:rgba(28,21,30,.55);backdrop-filter:blur(3px);
+}
+.mash.show{display:flex;animation:msgIn .25s ease}
+.mash-card{
+  width:78%;max-width:292px;background:#fffdf7;border:1px solid rgba(255,255,255,.8);
+  border-radius:22px;padding:22px 18px 18px;text-align:center;
+  box-shadow:0 24px 50px rgba(30,22,32,.42);
+}
+.mash-kicker{font-size:9px;letter-spacing:2px;color:#b79aa5;margin-bottom:6px}
+.mash-card p{margin:0 0 14px;font-size:14.5px;font-weight:800;color:#3b3342;letter-spacing:1px}
+.mash-bar{height:10px;border-radius:999px;background:#efe4e6;overflow:hidden;margin:0 0 8px}
+.mash-bar i{
+  display:block;height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,#f2b7c7,#d96483);transition:width .18s ease;
+}
+.mash-card small{display:block;font-size:10px;color:#a394a0;letter-spacing:1px;margin-bottom:12px}
+.mash-card small b{color:#c4556f;font-size:13px}
+.mash-card button{
+  appearance:none;border:0;width:100%;padding:13px;border-radius:14px;color:#fff;
+  font-size:13px;font-weight:800;letter-spacing:2px;font-family:inherit;
+  background:linear-gradient(135deg,#e39cb1,#cf6f8d);
+  box-shadow:0 10px 20px rgba(190,100,130,.35);transition:transform .1s;
+}
+.mash-card button:active{transform:scale(.96)}
+.mash-card button.hit{animation:chipBump .28s ease}
+.memo-card.secret{
+  background:#fff4f7;border:1.5px dashed rgba(207,125,148,.55);cursor:pointer;
+}
+.memo-card.secret p{filter:blur(6px);user-select:none;transition:filter .5s ease}
+.memo-card.secret .memo-date,.memo-card.secret .memo-nth{opacity:.35}
+.memo-card.secret.open{background:#fff6f8;border:1.5px solid rgba(216,118,147,.45)}
+.memo-card.secret.open p{filter:none}
+.open-hint{font-size:10px;letter-spacing:2px;color:#cf7d94;text-align:center;margin-top:4px;animation:bounce 1.3s infinite}
+
+/* ---------- 聊天图片 ---------- */
+.bubble.img{padding:5px 5px 6px;background:#fff;max-width:78%}
+.me .bubble.img{background:#fbe3e9;border-top-left-radius:15px;border-top-right-radius:5px}
+.bubble.img .chat-img{
+  width:186px;height:132px;border-radius:10px;
+  background-size:cover;background-position:center 38%;
+  box-shadow:inset 0 0 0 1px rgba(60,48,60,.05);
+}
+.bubble.img .chat-cap{
+  display:block;font-size:11.5px;line-height:1.55;color:#4a4350;padding:6px 5px 1px;
+}
+.post-photos{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.post-photos .post-photo{height:106px;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="device">
+  <div class="notch"></div>
+  <div class="statusbar">
+    <span>9:41</span>
+    <span class="right"><span>5G</span><span class="bat"></span></span>
+  </div>
+
+  <!-- 开局页 -->
+  <section class="screen active" id="screen-title">
+    <div class="title-bg"></div>
+    <div class="title-veil"></div>
+    <div class="title-content">
+      <div class="title-kicker">高 二（3）班 · 恋 爱 观 察 日 志</div>
+      <h1>头顶的数字</h1>
+      <p class="title-sub">他一直欺负我。<br>可他头顶的 12，今天变成了 1314。</p>
+      <button class="start-btn" id="btnStart">开始观察</button>
+      <p class="title-note">约 8 分钟 · 单一结局 · 头顶数字可以戳</p>
+    </div>
+  </section>
+
+  <!-- 剧情页 -->
+  <section class="screen" id="screen-game">
+    <div class="stage">
+      <div class="stage-img" id="stageImg"></div>
+      <div class="chapter-chip" id="chapterChip">序章</div>
+      <div class="stage-tools">
+        <button class="tool" id="btnPhone">手机</button>
+        <button class="tool locked" id="btnEnd">结局</button>
+      </div>
+      <div id="numbers"></div>
+      <div class="moodbar" id="moodBar">
+        <i>心动</i>
+        <div class="moodtrack"><span class="moodfill" id="moodFill"></span></div>
+        <b id="moodVal">0</b>
+      </div>
+    </div>
+    <div class="dialogue-wrap">
+      <div class="dialogue">
+        <div class="speaker" id="speaker">旁白</div>
+        <div class="line" id="line"></div>
+        <div class="hint" id="hint">▼</div>
+      </div>
+    </div>
+    <div class="choices" id="choices"></div>
+    <div class="toast" id="toast"></div>
+    <div class="mash" id="mash">
+      <div class="mash-card">
+        <div class="mash-kicker">QUICK EVENT</div>
+        <p id="mashText">把火箭拉上来</p>
+        <div class="mash-bar"><i id="mashFill"></i></div>
+        <small id="mashTip">还差 <b>8</b> 下</small>
+        <button id="mashBtn">连续点击！</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 手机页 -->
+  <section class="screen" id="screen-phone">
+    <div class="phone-top">
+      <div class="back" aria-hidden="true">‹</div>
+      <div class="phone-title" id="phoneTitle">火箭</div>
+      <div class="phone-more">···</div>
+    </div>
+    <div class="phone-body" id="phoneBody"></div>
+    <div class="phone-hint" id="phoneHint">轻触继续</div>
+    <div class="phone-input">
+      <div class="field">发消息…</div>
+      <button class="send">发送</button>
+    </div>
+    <button class="phone-close" id="phoneClose">收起手机</button>
+  </section>
+
+  <!-- 备忘录 -->
+  <section class="screen" id="screen-memo">
+    <div class="memo-top"><span>‹ 文件夹</span><b>备忘录</b><span>···</span></div>
+    <div class="memo-head">
+      <div class="memo-folder">关于灭霸（不看会死）</div>
+      <div class="memo-sub">最后更新 · 今天 17:42</div>
+    </div>
+    <div class="memo-body" id="memoBody">
+      <div id="memoList"></div>
+      <div class="memo-counter"><span>累 计</span><b id="memoCounter">0</b><span>次</span></div>
+      <div class="memo-tap" id="memoTap">轻触翻开下一条</div>
+    </div>
+    <button class="memo-done" id="memoDone">合上手机</button>
+  </section>
+
+  <!-- 结局 -->
+  <section class="screen" id="screen-end">
+    <div class="end-inner">
+      <div class="end-kicker">FINAL · 数字的真相</div>
+      <h1 class="end-title">原来头上的数字<br>是<em>意</em>这个意思。</h1>
+      <p class="end-sub">不是好感度。真的不是。</p>
+      <div class="report" id="report"></div>
+      <div class="end-stats" id="endStats"></div>
+      <div class="end-actions">
+        <button id="btnReplay">再玩一次</button>
+        <button id="btnAgain">回到开头</button>
+      </div>
+      <p class="end-note">火箭的数字：1314 次。其中 1314 次都是你。</p>
+    </div>
+  </section>
+
+  <div class="homebar"></div>
+</div>
+
+<script>
+/* ========== 资源 ========== */
+const IMG = {
+  cover:'%%cover%%',
+  a1:'%%a1%%',   a1b:'%%a1b%%', a1c:'%%a1c%%', a1d:'%%a1d%%', a1e:'%%a1e%%',
+  s2:'%%s2%%',   s3:'%%s3%%',   s4:'%%s4%%',   s5:'%%s5%%',
+  a2a:'%%a2a%%', a2b:'%%a2b%%', a2c:'%%a2c%%', a2d:'%%a2d%%',
+  a3a:'%%a3a%%', a3b:'%%a3b%%', a3c:'%%a3c%%', a3d:'%%a3d%%', a3e:'%%a3e%%',
+  a4a:'%%a4a%%', a4b:'%%a4b%%', a4c:'%%a4c%%', a4d:'%%a4d%%',
+  chat_slippers:'%%chat_slippers%%', chat_meme:'%%chat_meme%%'
+};
+
+/* ========== 基础状态 ========== */
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const state = { mood:0, tsun:0, nums:{}, canEnd:false, started:false, peeks:0, peekTip:false };
+const NAMES = { rocket:'火箭', tony:'托尼', steve:'史蒂夫', thor:'索尔', hulk:'浩克', classmate:'同学' };
+let advanceCb = null;
+let typingTimer = null;
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $('screen-'+name).classList.add('active');
+}
+
+function num(id, x, y, v){
+  return { id, x, y, v: (v === undefined ? (state.nums[id] || 0) : v) };
+}
+
+/* ========== 头顶数字 ========== */
+function animateNum(el, from, to, dur){
+  const start = performance.now();
+  function frame(t){
+    const p = Math.min(1, (t - start) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(from + (to - from) * e);
+    if(p < 1) requestAnimationFrame(frame);
+    else el.textContent = to;
+  }
+  requestAnimationFrame(frame);
+}
+
+function setNums(list){
+  const layer = $('numbers');
+  const keep = {};
+  list.forEach(n => {
+    keep[n.id] = true;
+    let chip = layer.querySelector('.numchip[data-id="'+n.id+'"]');
+    if(!chip){
+      chip = document.createElement('div');
+      chip.className = 'numchip' + (n.id === 'rocket' ? ' rocket' : '');
+      chip.dataset.id = n.id;
+      chip.innerHTML = '<div class="chipbox"><span class="nname"></span><span class="nval">0</span></div><i class="pin"></i>';
+      layer.appendChild(chip);
+    }
+    chip.onclick = ev => { ev.stopPropagation(); peek(n.id, chip); };
+    chip.querySelector('.nname').textContent = NAMES[n.id] || n.id;
+    chip.style.left = n.x + '%';
+    chip.style.top = n.y + '%';
+    const prev = state.nums[n.id] === undefined ? 0 : state.nums[n.id];
+    state.nums[n.id] = n.v;
+    animateNum(chip.querySelector('.nval'), prev, n.v, 700);
+    requestAnimationFrame(() => chip.classList.add('in'));
+  });
+  layer.querySelectorAll('.numchip').forEach(c => {
+    if(!keep[c.dataset.id]){
+      c.classList.remove('in');
+      setTimeout(() => c.remove(), 320);
+    }
+  });
+}
+
+function bump(id, d){
+  const prev = state.nums[id] || 0;
+  const next = prev + d;
+  state.nums[id] = next;
+  const chip = document.querySelector('.numchip[data-id="'+id+'"]');
+  if(!chip) return;
+  animateNum(chip.querySelector('.nval'), prev, next, 680);
+  chip.classList.add('bump');
+  setTimeout(() => chip.classList.remove('bump'), 560);
+  const plus = document.createElement('span');
+  plus.className = 'delta';
+  plus.textContent = '+' + d;
+  chip.appendChild(plus);
+  setTimeout(() => plus.remove(), 1150);
+  if(d >= 20) hearts(chip);
+}
+
+function hearts(chip){
+  const r = chip.getBoundingClientRect();
+  for(let i = 0; i < 6; i++){
+    const h = document.createElement('span');
+    h.className = 'heart-particle';
+    h.textContent = '♥';
+    h.style.left = (r.left + r.width / 2 - 6 + (Math.random() * 50 - 25)) + 'px';
+    h.style.top = (r.top + 10) + 'px';
+    h.style.setProperty('--dx', (Math.random() * 70 - 35) + 'px');
+    h.style.setProperty('--dy', (-40 - Math.random() * 60) + 'px');
+    h.style.animationDelay = (i * 40) + 'ms';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1500);
+  }
+}
+
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ========== 互动 ========== */
+const PEEK_LINES = ['……你戳什么。','数字会疼的。','别看了，光头。','再看，我就把它藏起来。','看够没有。'];
+
+function updateMood(){
+  const v = state.mood;
+  $('moodVal').textContent = (v > 0 ? '+' : '') + v;
+  $('moodFill').style.width = Math.max(6, Math.min(100, (v + 6) * 3.6)) + '%';
+  const bar = $('moodBar');
+  bar.classList.remove('pulse');
+  void bar.offsetWidth;
+  bar.classList.add('pulse');
+}
+
+function peek(id, chip){
+  if(chip.classList.contains('guarded')) return;
+  state.peeks++;
+  bump(id, 1);
+  chip.classList.remove('poked');
+  void chip.offsetWidth;
+  chip.classList.add('poked');
+  if(!state.peekTip){
+    state.peekTip = true;
+    toast('咦，头顶的数字真的能戳。');
+    return;
+  }
+  if(id === 'rocket'){
+    if(state.peeks % 7 === 0){
+      chip.classList.add('guarded');
+      toast('火箭：你再戳，我就把数字捂起来。');
+      setTimeout(() => chip.classList.remove('guarded'), 1800);
+    }else if(state.peeks % 3 === 0){
+      toast(PEEK_LINES[Math.floor(Math.random() * PEEK_LINES.length)]);
+    }
+  }else{
+    toast('你戳了戳' + (NAMES[id] || '同学') + '的数字。');
+  }
+}
+
+function mash(label, need){
+  return new Promise(resolve => {
+    const box = $('mash'), fill = $('mashFill'), btn = $('mashBtn'), tip = $('mashTip');
+    $('mashText').textContent = label;
+    fill.style.width = '0%';
+    tip.innerHTML = '还差 <b>' + need + '</b> 下';
+    btn.disabled = false;
+    box.classList.add('show');
+    let n = 0;
+    btn.onclick = ev => {
+      ev.stopPropagation();
+      n++;
+      fill.style.width = Math.min(100, n / need * 100) + '%';
+      tip.innerHTML = n >= need ? '上来了！' : '还差 <b>' + (need - n) + '</b> 下';
+      btn.classList.remove('hit');
+      void btn.offsetWidth;
+      btn.classList.add('hit');
+      const chip = document.querySelector('.numchip[data-id="rocket"]');
+      if(chip){
+        chip.classList.remove('bump');
+        void chip.offsetWidth;
+        chip.classList.add('bump');
+      }
+      if(n >= need){
+        btn.disabled = true;
+        if(chip) hearts(chip);
+        setTimeout(() => { box.classList.remove('show'); resolve(); }, 520);
+      }
+    };
+    box.onclick = ev => ev.stopPropagation();
+  });
+}
+
+/* ========== 对话 ========== */
+function roleOf(who){
+  if(who === '旁白') return 'narr';
+  if(who.indexOf('灭霸') === 0) return 'me';
+  if(who === '火箭') return 'rocket';
+  if(who === '浩克') return 'hulk';
+  if(who === '托尼') return 'tony';
+  if(who === '史蒂夫') return 'steve';
+  if(who === '索尔') return 'thor';
+  return 'other';
+}
+
+function say(who, text){
+  return new Promise(resolve => {
+    const spk = $('speaker'), line = $('line'), hint = $('hint');
+    const narr = who === '旁白';
+    spk.style.display = narr ? 'none' : 'inline-flex';
+    spk.textContent = narr ? '' : who;
+    spk.className = 'speaker ' + roleOf(who);
+    line.className = 'line' + (narr ? ' narr' : '');
+    line.textContent = '';
+    hint.classList.remove('show');
+
+    let i = 0, done = false;
+    clearInterval(typingTimer);
+    typingTimer = setInterval(() => {
+      i += 2;
+      line.textContent = text.slice(0, i);
+      if(i >= text.length){
+        clearInterval(typingTimer);
+        finish();
+      }
+    }, 26);
+
+    function finish(){
+      if(done) return;
+      done = true;
+      line.textContent = text;
+      hint.classList.add('show');
+    }
+
+    advanceCb = () => {
+      if(!done){
+        clearInterval(typingTimer);
+        finish();
+        return;
+      }
+      advanceCb = null;
+      resolve();
+    };
+  });
+}
+
+function choose(prompt, options){
+  return new Promise(resolve => {
+    advanceCb = null;
+    const spk = $('speaker'), line = $('line');
+    spk.style.display = 'none';
+    line.className = 'line narr';
+    line.textContent = prompt;
+    $('hint').classList.remove('show');
+    const box = $('choices');
+    box.innerHTML = '';
+    options.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.className = 'choice';
+      b.innerHTML = '<span class="idx">' + String(i+1).padStart(2,'0') + '</span><span>' + opt + '</span>';
+      b.onclick = () => {
+        box.classList.remove('show');
+        box.innerHTML = '';
+        resolve(i);
+      };
+      box.appendChild(b);
+    });
+    void box.offsetHeight;
+    box.classList.add('show');
+  });
+}
+
+function affect(mood, tsun, id, d){
+  state.mood += mood || 0;
+  state.tsun += tsun || 0;
+  if(id && d) bump(id, d);
+  updateMood();
+  const bits = [];
+  if(mood) bits.push('心情 ' + (mood > 0 ? '+' : '') + mood);
+  if(tsun) bits.push('火箭嘴硬 ' + (tsun > 0 ? '+' : '') + tsun);
+  if(bits.length) toast(bits.join(' · '));
+}
+
+/* ========== 场景 ========== */
+async function scene(img, chapter, nums){
+  $('chapterChip').textContent = chapter;
+  const layer = $('stageImg');
+  layer.classList.add('fade');
+  await wait(150);
+  layer.style.backgroundImage = 'url("' + IMG[img] + '")';
+  layer.classList.remove('fade');
+  setNums(nums || []);
+  await wait(260);
+}
+
+/* ========== 手机 · 聊天 ========== */
+let phoneAdvance = null;
+function phoneTap(){
+  return new Promise(resolve => {
+    $('phoneHint').classList.add('show');
+    phoneAdvance = () => {
+      phoneAdvance = null;
+      $('phoneHint').classList.remove('show');
+      resolve();
+    };
+  });
+}
+$('phoneBody').addEventListener('click', () => { if(phoneAdvance) phoneAdvance(); });
+
+function addRow(who, text, img){
+  const body = $('phoneBody');
+  const row = document.createElement('div');
+  row.className = 'chat-row ' + (who === 'me' ? 'me' : '');
+  let html = '';
+  if(who === 'sys'){
+    html = '<div class="bubble sys">' + text + '</div>';
+  }else if(img){
+    html = '<div class="avatar ' + (who === 'me' ? 'me' : 'them') + '">' + (who === 'me' ? '霸' : '火') + '</div>' +
+           '<div class="bubble img">' +
+             '<div class="chat-img" style="background-image:url(\'' + IMG[img] + '\')"></div>' +
+             (text ? '<span class="chat-cap">' + text + '</span>' : '') +
+           '</div>';
+  }else{
+    html = '<div class="avatar ' + (who === 'me' ? 'me' : 'them') + '">' + (who === 'me' ? '霸' : '火') + '</div>' +
+           '<div class="bubble">' + text + '</div>';
+  }
+  row.innerHTML = html;
+  body.appendChild(row);
+  body.scrollTop = body.scrollHeight;
+  return row;
+}
+
+async function chatStep(step){
+  const body = $('phoneBody');
+  if(step.t === 'day'){
+    const d = document.createElement('div');
+    d.className = 'chat-day';
+    d.innerHTML = '<span>' + step.text + '</span>';
+    body.appendChild(d);
+    body.scrollTop = body.scrollHeight;
+    await wait(300);
+    return;
+  }
+  if(step.t === 'typing'){
+    const row = document.createElement('div');
+    row.className = 'chat-row';
+    row.innerHTML = '<div class="avatar them">火</div><div class="bubble typing"><i></i><i></i><i></i></div>';
+    body.appendChild(row);
+    body.scrollTop = body.scrollHeight;
+    await wait(1000);
+    row.remove();
+    return;
+  }
+  addRow(step.who, step.text, step.img);
+  await phoneTap();
+  await wait(80);
+}
+
+async function openChat(cfg){
+  showScreen('phone');
+  $('phoneTitle').textContent = cfg.title;
+  const body = $('phoneBody');
+  body.innerHTML = '';
+  body.classList.toggle('moments-mode', false);
+  body.style.backgroundImage = 'none';
+  $('phoneClose').classList.remove('show');
+  $('phoneHint').classList.remove('show');
+  await wait(260);
+  for(const step of cfg.steps) await chatStep(step);
+  $('phoneHint').classList.remove('show');
+  $('phoneClose').classList.add('show');
+  await new Promise(resolve => {
+    $('phoneClose').onclick = () => { $('phoneClose').classList.remove('show'); resolve(); };
+  });
+  showScreen('game');
+  await wait(240);
+}
+
+/* ========== 手机 · 朋友圈 ========== */
+async function openMoments(cfg){
+  showScreen('phone');
+  $('phoneTitle').textContent = '朋友圈';
+  const body = $('phoneBody');
+  body.innerHTML = '';
+  const scope = cfg.scope === 'only' ? '仅火箭可见' : '公开';
+  body.innerHTML =
+    '<div class="moments">' +
+      '<div class="moments-cover" style="background-image:url(\'' + IMG.s3 + '\')"></div>' +
+      '<div class="post">' +
+        '<div class="post-head"><div class="avatar me">霸</div><div><b>灭霸</b><small>刚刚 · ' + scope + '</small></div></div>' +
+        '<p class="post-text">谁不是摸着石头过河，一边受伤一边坚强</p>' +
+        '<div class="post-photos">' +
+          '<div class="post-photo" style="background-image:url(\'' + IMG.s3 + '\')"></div>' +
+          '<div class="post-photo" style="background-image:url(\'' + IMG.chat_slippers + '\')"></div>' +
+        '</div>' +
+        '<div class="post-meta"><span>' + (cfg.scope === 'only' ? '仅 1 人可见' : '公开') + '</span><span>♡ 赞</span></div>' +
+        '<div class="post-likes">' + (cfg.likes || '火箭 觉得很赞') + '</div>' +
+        '<div class="post-comments" id="pcBox"></div>' +
+      '</div>' +
+      '<div class="moments-hint" id="mHint">轻触继续</div>' +
+    '</div>';
+  $('phoneClose').classList.remove('show');
+  $('phoneHint').classList.remove('show');
+  await wait(300);
+
+  const comments = cfg.comments || [];
+  const pcBox = $('pcBox');
+  for(const c of comments){
+    await new Promise(resolve => {
+      let done = false;
+      const go = () => {
+        if(done) return;
+        done = true;
+        const p = document.createElement('div');
+        p.className = 'pc';
+        p.innerHTML = '<b>' + c.who + '：</b>' + c.text;
+        pcBox.appendChild(p);
+        requestAnimationFrame(() => p.classList.add('in'));
+        body.scrollTop = body.scrollHeight;
+        $('mHint').textContent = '轻触继续';
+        resolve();
+      };
+      $('phoneBody').addEventListener('click', go, { once:true });
+      $('mHint').textContent = '轻触继续';
+      setTimeout(() => { if(!done) { /* 保持等待 */ } }, 60);
+    });
+    await wait(120);
+  }
+  if(!comments.length){
+    // 至少给一次点击，让玩家看完
+    await new Promise(resolve => {
+      $('phoneBody').addEventListener('click', resolve, { once:true });
+    });
+  }
+  $('mHint').textContent = '轻触收起手机';
+  await new Promise(resolve => {
+    $('phoneBody').addEventListener('click', resolve, { once:true });
+  });
+  showScreen('game');
+  await wait(240);
+}
+
+/* ========== 备忘录 ========== */
+let memoResolve = null;
+$('memoBody').addEventListener('click', () => {
+  if(memoResolve){ const r = memoResolve; memoResolve = null; r(); }
+});
+
+async function runMemo(){
+  showScreen('memo');
+  const list = $('memoList');
+  list.innerHTML = '';
+  $('memoCounter').textContent = '0';
+  $('memoDone').classList.remove('show');
+  const entries = [
+    { d:'9月2日 · 星期二', t:'她推我。力气好大。我居然有点开心。', n:1 },
+    { d:'9月5日 · 星期五', t:'她哭起来鼻子会皱。想给她擦，但我不敢。', n:12 },
+    { d:'9月8日 · 星期一', t:'她穿粉色背心搬书，手臂……我不能再想了。', n:87 },
+    { d:'9月10日 · 星期三', t:'今天摸到她的头了。是热的。我完了。', n:233 },
+    { d:'9月11日 · 星期四', t:'她把我从沟里拎起来。她低头的时候，我满脑子都是——', n:519 },
+    { d:'今天 · 17:30', t:'不许再想了。真的不许了。', n:1313 },
+    { d:'今天 · 17:42', t:'又想了。', n:1314 }
+  ];
+  for(let i = 0; i < entries.length; i++){
+    await new Promise(resolve => { memoResolve = resolve; });
+    const e = entries[i];
+    const last = i === entries.length - 1;
+    const card = document.createElement('div');
+    card.className = 'memo-card' + (last ? ' secret' : '');
+    card.innerHTML = '<div class="memo-date">' + e.d + '</div><p>' + e.t + '</p><div class="memo-nth">第 ' + e.n + ' 次</div>' +
+                     (last ? '<div class="open-hint">轻触查看</div>' : '');
+    list.appendChild(card);
+    requestAnimationFrame(() => card.classList.add('in'));
+    animateNum($('memoCounter'), Number($('memoCounter').textContent) || 0, e.n, 500);
+    $('memoBody').scrollTop = $('memoBody').scrollHeight;
+    $('memoTap').style.display = 'block';
+    $('memoTap').textContent = last ? '轻触最后一条' : '轻触翻开下一条';
+    if(last){
+      await new Promise(resolve => {
+        card.addEventListener('click', ev => {
+          ev.stopPropagation();
+          card.classList.remove('secret');
+          card.classList.add('open');
+          const h = card.querySelector('.open-hint');
+          if(h) h.remove();
+          resolve();
+        }, { once:true });
+      });
+      await wait(420);
+    }else{
+      await wait(120);
+    }
+  }
+  $('memoTap').textContent = '她好像，发现了什么。';
+  const note = document.createElement('div');
+  note.className = 'memo-card';
+  note.innerHTML = '<p style="margin:0;font-size:12.5px">她以为是好感度。别让她知道。她那么迟钝，知道了会吓哭。</p>' +
+                   '<p style="margin:8px 0 0;font-size:12.5px">还有：以后不许再笑她爸的名字。谁笑我揍谁。</p>';
+  list.appendChild(note);
+  requestAnimationFrame(() => note.classList.add('in'));
+  $('memoDone').classList.add('show');
+  await new Promise(resolve => { $('memoDone').onclick = resolve; });
+  $('memoDone').classList.remove('show');
+  showScreen('game');
+  await wait(260);
+}
+
+/* ========== 结局 ========== */
+const REPORT = [
+  { who:'托尼', n:'88', why:'他每次请你吃饭，都在心里演一遍偶像剧。' },
+  { who:'史蒂夫', n:'41', why:'正人君子也会做梦，梦里还做得很规矩。' },
+  { who:'索尔', n:'26', why:'他以为这个数字是炸鸡热量。' },
+  { who:'浩克', n:'3', why:'他以为这个数字是深蹲组数。' },
+  { who:'火箭', n:'1314', why:'不用解释了。', rocket:true }
+];
+
+async function runEnding(){
+  state.canEnd = true;
+  showScreen('end');
+  $('report').innerHTML = '';
+  const rep = $('report');
+  REPORT.forEach(r => {
+    const d = document.createElement('div');
+    d.className = 'rep' + (r.rocket ? ' rocket' : '');
+    d.innerHTML = '<span class="who">' + r.who + '</span><span class="n">' + r.n + '</span><span class="why">' + r.why + '</span>';
+    rep.appendChild(d);
+  });
+  await wait(450);
+  rep.querySelectorAll('.rep').forEach((d, i) => setTimeout(() => d.classList.add('in'), i * 120));
+
+  const rank = state.mood >= 8 ? '猛男落泪 · 双向奔赴（大概）' :
+               state.mood >= 4 ? '嘴硬心软 · 慢热型' :
+               state.mood >= 1 ? '迟钝猛男 · 原地踏步' : '钢铁直男 · 凭实力单身';
+  $('endStats').innerHTML =
+    '本周目 · 你的心情 <b>' + (state.mood >= 0 ? '+' : '') + state.mood + '</b>　·　火箭的嘴硬 <b>' + state.tsun + '</b><br>' +
+    '称号：<b>' + rank + '</b><br>' +
+    '你戳了头顶数字 <b>' + state.peeks + '</b> 次。<br>' +
+    '数字含义：对方对你产生恋爱或性幻想的次数。';
+
+  const inner = document.querySelector('.end-inner');
+  for(let i = 0; i < 12; i++){
+    const h = document.createElement('span');
+    h.className = 'end-heart';
+    h.textContent = '♥';
+    h.style.left = (5 + Math.random() * 90) + '%';
+    h.style.bottom = (Math.random() * 40) + '%';
+    h.style.animationDelay = (Math.random() * 6) + 's';
+    h.style.fontSize = (8 + Math.random() * 9) + 'px';
+    inner.appendChild(h);
+  }
+}
+
+/* ========== 剧情 ========== */
+async function playStory(){
+  updateMood();
+  /* 序章 */
+  await say('旁白', '我叫灭霸。高二（3）班，光头，一米九，臂围比同桌的腰还粗。');
+  toast('提示：点一下头顶的数字，能戳。');
+  await say('旁白', '我的人生信条只有一条：粉色，是猛男的浪漫。');
+  await say('旁白', '但今天早上，我推开教室门的时候，看见了一件更离谱的事。');
+  await say('旁白', '每个人头顶，都浮着一个数字。');
+  await say('灭霸（内心）', '托尼88，史蒂夫41，索尔26，浩克3……连门口保安大爷都有5。');
+  await say('灭霸（内心）', '我悟了。这是喜欢我的人数吧？原来大家这么喜欢我。');
+  await say('灭霸（内心）', '只有最后一排那只浣熊，头顶的数字小得可怜。');
+  await say('火箭', '看什么看。光头反光，晃到我了。');
+  await say('灭霸（内心）', '12。他头顶只有12。');
+  await say('灭霸（内心）', '……他果然，一点都不喜欢我。');
+  await say('旁白', '我鼻子一酸。猛男落泪，也是落泪。');
+
+  /* 第一章 */
+  await scene('a1b', '第一章 · 灭建国事件', [
+    num('tony', 64, 16, 88), num('steve', 78, 27, 41), num('classmate', 88, 20, 7)
+  ]);
+  await say('旁白', '早读还没开始，前排已经笑成一团。');
+  await say('男生甲', '灭霸她爸叫灭建国！那她弟是不是叫灭建党？');
+  await say('男生乙', '再生一个叫灭建军，一家子能组个方阵。');
+  await say('托尼', '格局小了。人家可以直接升国旗。');
+  await say('旁白', '全班哄笑。我站在门口，手里的豆浆突然就不香了。');
+  await say('灭霸', '我爸的名字……哪里好笑了。');
+
+  await scene('a1c', '第一章 · 灭建国事件', [ num('rocket', 34, 20, 12) ]);
+  await say('旁白', '我本来以为，至少他不会笑。');
+  await say('旁白', '结果最后一排那只浣熊，笑得尾巴都在抖。');
+  await say('火箭', '灭建国同志，您闺女在班里又哭了。');
+  await say('男生甲', '哈哈哈哈火箭你太损了！');
+  await say('旁白', '他站在桌上，像个一米二的反派。');
+  await say('灭霸', '你、你也笑我……');
+  await say('火箭', '我哪笑了。我这叫情景再现。');
+  await say('旁白', '眼泪一下就上来了。我从小就这样，一委屈就哭，根本控制不住。');
+  await say('火箭', '喂，你别——');
+
+  await scene('s2', '第一章 · 灭建国事件', [ num('rocket', 62, 14, 12), num('hulk', 24, 20, 3) ]);
+  await say('旁白', '我用力推了他一把。真的用了力。');
+  await say('灭霸', '笑够了没有！');
+  await say('旁白', '他被推得后退两步，撞在讲台上。全班安静了一秒。');
+  bump('rocket', 9);
+  await wait(750);
+  await say('旁白', '就在那一瞬间，他头顶的数字跳了一下。');
+  await say('灭霸（内心）', '12……变成21了？');
+  await say('灭霸（内心）', '我明明在推他，他为什么还涨？');
+  await say('灭霸（内心）', '难道……他其实喜欢我？');
+  await say('火箭', '……你哭什么。我又没说你爸。');
+  await say('灭霸', '你说了！你还学他说话！');
+  await say('火箭', '我那是……学得好玩。');
+
+  await scene('a1d', '第一章 · 灭建国事件', [
+    num('rocket', 52, 20, 21), num('hulk', 74, 12, 3)
+  ]);
+  await say('浩克', '灭建国是浣熊的岳父大人！！！！');
+  await say('旁白', '全班：？？？？？');
+  await say('火箭', '你闭嘴！！！！');
+  await say('旁白', '他跳起来，对着浩克的脚踝一顿输出。浩克的脚踝跟他差不多高。');
+  await say('浩克', '岳父大人！他天天提！他超爱！');
+  await say('火箭', '我没有！我打死你！');
+  bump('rocket', 20);
+  await wait(450);
+  await say('旁白', '我盯着他头顶的数字。');
+  await say('灭霸（内心）', '41。还在涨。');
+  await say('灭霸（内心）', '他一边打我，一边涨。这、这就是心动指数吧？');
+  await say('灭霸（内心）', '原来他喜欢我，只是嘴硬。好可爱。');
+
+  await scene('a1e', '第一章 · 灭建国事件', [
+    num('rocket', 64, 14, 41), num('tony', 24, 18, 88)
+  ]);
+  await say('旁白', '他打完浩克，回头瞪我。');
+  await say('火箭', '看什么看，光头。别自作多情。');
+  bump('rocket', 5);
+  await wait(500);
+  await say('灭霸（内心）', '他说别自作多情。可他头顶又+5了。');
+  await say('旁白', '从那天起，我决定：观察他。科学地观察。');
+
+  let c = await choose('观察计划，第一步——', [
+    '光明正大地盯着他',
+    '假装看黑板，用余光',
+    '直接问：你是不是喜欢我'
+  ]);
+  if(c === 0){ affect(1, 1, 'rocket', 9); await say('火箭', '你再盯，我给你头上来一下。'); await say('灭霸（内心）', '他说要打我，数字却+9。'); }
+  if(c === 1){ affect(0, 1, 'rocket', 6); await say('火箭', '你眼珠子快飞过来了。'); await say('灭霸（内心）', '+6。他连吐槽都在喜欢我吗。'); }
+  if(c === 2){ affect(2, 2, 'rocket', 15); await say('火箭', '谁、谁喜欢你！光头！'); await say('旁白', '他一口水喷了出来，喷了前排同学一后脑勺。'); await say('灭霸（内心）', '+15。原来被戳穿是这种反应。记下来。'); }
+
+  await say('旁白', '放学的时候，他别别扭扭地走过来，把一盒草莓牛奶塞进我手里。');
+  await say('火箭', '买多了。');
+  c = await choose('他别过头，耳朵有点红。我说——', [
+    '谢谢你，火箭',
+    '是不是特意给我买的？',
+    '我不喝草莓的，我喝蛋白粉'
+  ]);
+  if(c === 0){ affect(2, 0, 'rocket', 4); await say('火箭', '……嗯。'); await say('旁白', '他走了三步，又回头看了我一眼。'); }
+  if(c === 1){ affect(1, 2, 'rocket', 10); await say('火箭', '超、超市打折！爱喝不喝！'); await say('灭霸（内心）', '超市打折能打出这种粉色包装吗。'); }
+  if(c === 2){ affect(-1, 1, 'rocket', 2); await say('火箭', '……还我。'); await say('旁白', '他真的伸手来抢。我举高，他够不着。'); }
+
+  /* 第二章 */
+  await scene('s3', '第二章 · 摸着石头过河', []);
+  await say('旁白', '晚上十一点。我穿着兔子睡衣，盘腿坐在床上。');
+  await say('旁白', '手机屏幕亮着。我的网恋对象，给我发了最后一条消息。');
+  await say('网恋对象', '“你声音好像我健身教练。我们还是做兄弟吧。”');
+  await say('旁白', '三天。我们连麦三天。他说我举铁的声音很治愈。');
+  await say('灭霸（内心）', '我，灭霸，第一次网恋，被当成兄弟。');
+  await say('灭霸（内心）', '还是健身教练那种兄弟。');
+  await say('旁白', '我打开朋友圈，含泪敲下一行字。');
+
+  c = await choose('这条朋友圈，怎么发？', [
+    '发。文案要破碎感',
+    '设成仅火箭可见',
+    '算了，删掉，睡觉'
+  ]);
+  let scope = 'public';
+  if(c === 0){ affect(1, 0); await say('旁白', '发送。配图：我的粉色兔子拖鞋。'); }
+  if(c === 1){ scope = 'only'; affect(2, 1, 'rocket', 4); await say('旁白', '我把可见范围改成“仅他可见”。手指抖得像在拆炸弹。'); }
+  if(c === 2){ affect(-1, 0); await say('旁白', '发出去三秒，我又删了。然后重新发了一遍。猛男的手，就是这么不听话。'); }
+
+  await openMoments({
+    scope: scope,
+    likes: '火箭 觉得很赞',
+    comments: []
+  });
+  await scene('s3', '第二章 · 摸着石头过河', []);
+  await say('旁白', '23:47。手机震了一下。');
+  await openChat({
+    title: '火箭',
+    steps: [
+      { t:'day', text:'昨天晚上 23:47' },
+      { who:'them', text:'？' },
+      { who:'me', text:'？' },
+      { who:'them', text:'大半夜发这种东西，你是不是又被人骗了。' },
+      { who:'me', text:'我网恋失败了。' },
+      { who:'me', text:'他说我声音像健身教练。' },
+      { t:'typing' },
+      { who:'them', text:'那人耳朵有问题。' },
+      { who:'me', img:'chat_slippers', text:'我今天还穿了兔子拖鞋。' },
+      { who:'them', text:'……可爱。' },
+      { who:'them', text:'我说拖鞋。' },
+      { who:'me', text:'你不许笑我。' },
+      { who:'them', text:'我什么时候笑过你。' },
+      { t:'typing' },
+      { who:'them', text:'没事，有我在呢。' },
+      { who:'me', text:'……' },
+      { who:'me', text:'你别撤回。' },
+      { who:'them', text:'？' },
+      { who:'them', text:'我什么都没发。' },
+      { t:'day', text:'火箭 撤回了一条消息' },
+      { who:'me', text:'你撤回了什么？' },
+      { who:'them', text:'手滑。' }
+    ]
+  });
+  await say('旁白', '我抱着手机在床上滚了三圈，压塌了一个枕头。');
+  await say('灭霸（内心）', '他说，有我在呢。');
+  await say('灭霸（内心）', '还有，他到底撤回了什么。');
+  await say('旁白', '那晚我睡得特别香。完全不知道第二天等着我的是什么。');
+
+  /* 第二天 */
+  await scene('a2c', '第二章 · 摸着石头过河', [
+    num('rocket', 30, 16, 58), num('tony', 52, 11, 88)
+  ]);
+  await say('旁白', '第二天早读，我一进教室，就感觉气氛不太对。');
+  await say('男生甲', '哟，这不是摸着石头过河的灭霸吗？');
+  await say('男生乙', '石头：别摸我，我怕。');
+  await say('托尼', '兄弟，节哀。网恋失败不可怕，可怕的是全班都知道了。');
+  await say('旁白', '班级群已经99+。有人把我的朋友圈做成了表情包，配字“一边受伤一边坚强”。');
+
+  await openChat({
+    title: '高二（3）班（47）',
+    steps: [
+      { t:'day', text:'今天 07:38' },
+      { who:'them', img:'s3', text:'谁不是摸着石头过河哈哈哈哈' },
+      { who:'them', img:'chat_meme', text:'有人把朋友圈P成表情包了' },
+      { who:'them', text:'石头：这锅我不背' },
+      { who:'them', text:'灭霸：一边受伤一边坚强（物理）' },
+      { who:'me', text:'你们够了。' },
+      { t:'typing' },
+      { who:'them', text:'火箭：都别笑了。' },
+      { who:'them', text:'？火箭你昨天不是模仿得最欢吗' },
+      { who:'them', text:'火箭撤回了一条消息' }
+    ]
+  });
+
+  await say('旁白', '我抬头看向最后一排。火箭正低着头，肩膀一抖一抖。');
+  await say('灭霸（内心）', '他也在笑。');
+  await say('灭霸（内心）', '数字58了。他笑我，数字还涨。他到底是什么品种的变态。');
+
+  await scene('a2d', '第二章 · 摸着石头过河', [ num('rocket', 47, 13, 58) ]);
+  await say('旁白', '大课间，火箭站上了椅子。');
+  await say('火箭', '谁～不～是～摸～着～石～头～过～河～');
+  await say('男生们', '一边受伤一边坚强！');
+  await say('火箭', '一边受伤，一边——哎哟。');
+  await say('旁白', '他演得太投入，手在空中乱挥，往我这边探过来。');
+  await say('灭霸', '你干嘛。');
+  await say('火箭', '借你桌子扶一下。');
+
+  await scene('s4', '第二章 · 摸着石头过河', [ num('rocket', 53, 11, 71) ]);
+  await say('旁白', '他的手，落在了我的光头上。');
+  await say('旁白', '教室突然安静了。连风扇都好像停了一秒。');
+  await say('旁白', '他僵在那里，像被人按了暂停键。');
+  await say('旁白', '耳朵一点点变红。脸也红了。他没说话，就那么看着我。');
+  bump('rocket', 26);
+  await wait(700);
+  await say('灭霸（内心）', '数字在涨。97。还在涨。像烧开的水。');
+  await say('火箭', '……你这头。挺、挺圆的。像卤蛋。');
+  await say('灭霸', '……卤蛋？');
+  await say('火箭', '我不是那个意思！');
+  await say('旁白', '他猛地收回手，差点从椅子上摔下去。');
+
+  c = await choose('他的手还悬在半空。我要——', [
+    '把他的手按回头上：再摸一下，五块',
+    '红着脸说：卤蛋不收钱',
+    '哭着跑开'
+  ]);
+  if(c === 0){ affect(3, 2, 'rocket', 30); await say('火箭', '你、你神经病啊！'); await say('旁白', '他骂得很凶。手却真的又放回来了。'); await say('灭霸（内心）', '127。猛男心跳，也是心跳。'); }
+  if(c === 1){ affect(2, 1, 'rocket', 20); await say('火箭', '……'); await say('旁白', '他把脸埋进书里，耳朵红得能反光。'); }
+  if(c === 2){ affect(-1, 2, 'rocket', 25); await say('火箭', '喂！我开玩笑的！'); await say('旁白', '他追出来两步，又停在门口，急得直跺脚。'); }
+
+  /* 第三章 */
+  await scene('a3a', '第三章 · 阴沟里的火箭', [
+    num('rocket', 63, 16, 110), num('thor', 22, 12, 26)
+  ]);
+  await say('旁白', '周三，跑操。太阳很大，跑道很红，我的心情很复杂。');
+  await say('旁白', '火箭跑在我旁边。小腿倒腾得飞快，像一台要散架的缝纫机。');
+  await say('火箭', '我这是……保存实力……');
+  await say('灭霸', '你脸都白了。');
+  await say('火箭', '这叫……冷白皮。');
+
+  await scene('a3b', '第三章 · 阴沟里的火箭', [ num('rocket', 57, 15, 110) ]);
+  await say('旁白', '第二圈，他脚下一滑。');
+  await say('旁白', '扑通。');
+  await say('旁白', '跑道边的阴沟，张开了嘴。');
+  await say('火箭', '…………');
+  await say('男生甲', '卧槽！火箭掉沟里了！');
+  await say('火箭', '谁都别过来！我自己能上来！');
+  await say('旁白', '他在沟里扑腾，像一只被洗衣机甩过的袜子。');
+
+  c = await choose('他还在沟里嘴硬。我——', [
+    '立刻冲过去救他',
+    '先笑三秒，再过去',
+    '大喊：浩克！'
+  ]);
+  if(c === 0){ affect(2, 1); await say('旁白', '我冲过去的时候，鞋都跑掉了一只。'); }
+  if(c === 1){ affect(1, 2, 'rocket', 12); await say('旁白', '我笑了。发自肺腑地笑了三秒。'); await say('火箭', '你笑够了没有！！！'); }
+  if(c === 2){ affect(1, 1, 'rocket', 8); await say('浩克', '岳父大人别怕！我来了！'); await say('旁白', '浩克把他拎起来的时候，他整个人都是懵的。'); await say('火箭', '放我下来！我要退学！'); }
+
+  if(c === 2){
+    await mash('从浩克手里把火箭抢回来', 6);
+  }else{
+    await mash('把火箭从阴沟里拉上来', 8);
+  }
+
+  await scene('s5', '第三章 · 阴沟里的火箭', [ num('rocket', 64, 12, 122) ]);
+  await say('旁白', '我还是过去了。准确地说，是我一只手把他从沟里捞了起来。');
+  await say('旁白', '粉色运动背心被汗浸湿，手臂的线条绷得很紧。');
+  await say('旁白', '我弯腰的时候，听见他吸了一口气。');
+  await say('旁白', '他抬头看了我一眼。');
+  await say('旁白', '就一眼。然后飞快地移开视线。');
+
+  await scene('a3c', '第三章 · 阴沟里的火箭', [ num('rocket', 50, 10, 122) ]);
+  bump('rocket', 31);
+  await wait(600);
+  await say('火箭', '你、你穿这么少干什么！');
+  await say('灭霸', '？这是运动背心。');
+  await say('火箭', '运动背心也不行！太、太……');
+  await say('灭霸', '太什么？');
+  await say('火箭', '太粉了！');
+  await say('旁白', '他头顶的数字，像他的名字一样，起飞了。');
+
+  await scene('a3d', '第三章 · 阴沟里的火箭', [ num('rocket', 58, 12, 153) ]);
+  bump('rocket', 14);
+  await wait(600);
+  await say('旁白', '我把他拎到跑道上。他浑身湿透，毛都塌了，显得更小一只。');
+  await say('火箭', '……你力气真大。');
+  await say('灭霸', '你说什么？');
+  await say('火箭', '我说你头发真少！');
+
+  await scene('a3e', '第三章 · 阴沟里的火箭', [ num('rocket', 26, 18, 167) ]);
+  await say('旁白', '我拿毛巾把他裹起来。他骂骂咧咧，但没有躲。');
+  await say('火箭', '你别用粉色的。');
+  await say('灭霸', '只有粉色的。');
+  await say('火箭', '……行吧。');
+  await say('旁白', '夕阳落在跑道上。他头顶的数字，167。');
+  await say('灭霸（内心）', '从12到167。他一定，是真的很喜欢我吧。');
+  await say('灭霸（内心）', '我好像，也有一点喜欢他了。');
+
+  c = await choose('他裹着粉毛巾，打了个喷嚏。我——', [
+    '把校服外套脱给他',
+    '帮他拧干尾巴',
+    '公主抱送去医务室'
+  ]);
+  if(c === 0){ affect(2, 1, 'rocket', 14); await say('火箭', '……你自己不冷啊。'); await say('灭霸', '我肌肉多，抗冻。'); }
+  if(c === 1){ affect(1, 1, 'rocket', 22); await say('火箭', '别碰尾巴！！！'); await say('旁白', '他跳起来，毛巾都掉了。周围一圈人看着我们。'); }
+  if(c === 2){ affect(3, 2, 'rocket', 40); await say('旁白', '我把他抱起来的时候，全场安静了三秒，然后爆发出雷鸣般的起哄声。'); await say('火箭', '放我下来！我自己能走！……你走慢点。'); }
+
+  /* 终章 */
+  await scene('a4a', '终章 · 手机没锁屏', []);
+  await say('旁白', '放学后，教室空了。我收拾书包，发现最后一排的桌上落着一部手机。');
+  await say('旁白', '是火箭的。屏保是一只很丑的浣熊玩偶。');
+  await say('旁白', '我本来只想收起来，明天还给他。');
+  await say('旁白', '可它自己亮了。一条备忘提醒弹出来。');
+  await say('旁白', '“关于灭霸（不看会死）”。');
+  await say('灭霸（内心）', '……关于我？');
+
+  await scene('a4b', '终章 · 手机没锁屏', []);
+  await say('旁白', '没有密码。或者说，密码是我的生日。');
+  await say('旁白', '我打开了那个文件夹。');
+
+  await runMemo();
+
+  await say('旁白', '我蹲在教室地上，脸烫得能煎鸡蛋。');
+  await say('旁白', '原来，头顶的数字，从来都不是喜欢我的次数。');
+  await say('旁白', '是……他在脑子里，对我……');
+  await say('旁白', '我越想越晕，越想越气，又有点说不出来的高兴。');
+
+  await scene('a4d', '终章 · 手机没锁屏', [ num('rocket', 72, 14, 1314) ]);
+  await say('火箭', '你蹲我座位底下干嘛？');
+  await say('旁白', '他手里拎着两根烤肠。看到我手里的手机，整个人石化了。');
+  await say('火箭', '……手机还我。');
+  await say('灭霸', '火箭。');
+  await say('火箭', '干嘛。');
+  await say('灭霸', '你头顶现在，1314。');
+  await say('火箭', '……………………');
+  await say('火箭（小声）', '那你……能不能，也意一下我。');
+  await say('旁白', '我愣住了。他耳朵红得快要滴血。');
+  await say('灭霸（内心）', '这个数字，好像也没那么讨厌。');
+
+  await runEnding();
+}
+
+/* ========== 入口 ========== */
+document.querySelector('.title-bg').style.backgroundImage = 'url("' + IMG.cover + '")';
+
+$('btnStart').onclick = async () => {
+  if(state.started) return;
+  state.started = true;
+  showScreen('game');
+  await wait(320);
+  await scene('a1', '序章 · 我看见了数字', [
+    num('tony', 61, 36, 88), num('steve', 65, 51, 41),
+    num('thor', 42, 30, 26), num('hulk', 76, 34, 3),
+    num('rocket', 27, 53, 12)
+  ]);
+  playStory();
+};
+
+$('screen-game').addEventListener('click', e => {
+  if(e.target.closest('button') || e.target.closest('.numchip') || e.target.closest('.mash')) return;
+  if(advanceCb) advanceCb();
+});
+
+$('btnPhone').onclick = () => toast('手机在书包里。专心谈恋爱。');
+$('btnEnd').onclick = () => {
+  if(!state.canEnd){
+    toast('结局还没解锁。先把剧情走完，笨蛋。');
+  }else{
+    toast('你已经站在结局里了。');
+  }
+};
+
+$('btnReplay').onclick = () => location.reload();
+$('btnAgain').onclick = () => location.reload();
+</script>
+</body>
+</html>
